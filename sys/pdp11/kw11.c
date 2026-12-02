@@ -1,4 +1,4 @@
-#include "machdef.h"
+#include <sys/machdef.h>
 #include "io.h"
 
 long jiffies; 

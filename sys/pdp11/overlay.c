@@ -17,10 +17,10 @@ void initovl(void) {
     dovls[0].ovllen = 4;
     dovls[0].nr = 0;
     for (i = 0; i < 4; i++) {
-        iovls[0].pars[i] = UNIBUS_READ_WORD(KISAB + (i * 2));
-        iovls[0].pdrs[i] = UNIBUS_READ_WORD(KISDB + (i * 2));
-        dovls[0].pars[i] = UNIBUS_READ_WORD(KDSAB + (i * 2));
-        dovls[0].pdrs[i] = UNIBUS_READ_WORD(KDSDB + (i * 2));
+        iovls[0].pars[i] = UNIBUS_READ_WORD(KISAB + ((i + 2) * 2));
+        iovls[0].pdrs[i] = UNIBUS_READ_WORD(KISDB + ((i + 2) * 2));
+        dovls[0].pars[i] = UNIBUS_READ_WORD(KDSAB + ((i + 2) * 2));
+        dovls[0].pdrs[i] = UNIBUS_READ_WORD(KDSDB + ((i + 2) * 2));
     }
 }
 
@@ -54,7 +54,7 @@ void loadovld(int ovl) {
 
 void loadovli(int ovl) {
     int i;
-    curdovl = ovl;
+    curiovl = ovl;
     
     for (i = 0; i < iovls[ovl].ovllen; i++) {
         UNIBUS_WRITE_WORD(KISAB + ((i + 2) * 2), iovls[ovl].pars[i]);

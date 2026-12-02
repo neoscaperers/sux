@@ -38,9 +38,9 @@ struct externptr {
     void* ptr;
 };
 
-#define OVERLAY(var) \
+#define OVERLAY(var, exptr) \
     var = curdovl; \
-    loadovld(exptr.ovlid)
+    loadovld((exptr)->ovlid)
 
 #define RESTOREOVL(var) \
     loadovld(var)
@@ -200,5 +200,7 @@ extern int curdovl;
 extern void initovl(void);
 extern void initkw11(void);
 extern void inittrap(void);
-
+extern void loadovl(struct ovldef* ovl);
+extern void loadovld(int ovl);
+extern void loadovli(int ovl);
 #endif /*_ASM*/

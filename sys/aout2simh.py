@@ -24,6 +24,9 @@ with open('vmunix', 'rb') as file:
     data_size = int.from_bytes(file.read(2), byteorder="little", signed=False)
     bss_size = int.from_bytes(file.read(2), byteorder="little", signed=False)
 
+    if magic != 0o407 and magic != 0o410 and magic != 0o411:
+        raise SystemExit(f"not an a.out file (magic={magic:06o})")
+
     file.seek(16, 0)
     text_array = bytearray(file.read(text_size))
     data_array = bytearray(file.read(data_size))
@@ -43,7 +46,6 @@ with open('vmunix', 'rb') as file:
 
     # map .text
     for i in range(0, len(text_array), 2):
-        #chunk = int.from_bytes(text_array[i:i+1])
         chunk = struct.unpack('<H', text_array[i:i+2])[0]
         out.write(f"d {i+text_base:06o} {chunk:06o}\n")
 
@@ -52,25 +54,34 @@ with open('vmunix', 'rb') as file:
         chunk = struct.unpack('<H', data_array[i:i+2])[0]
         out.write(f"d {i+data_base:06o} {chunk:06o}\n")
 
-    
-    # program user-space CSRs
-    # map .text into memory
-    if (text_size // 8192) == 0:
-        out.write(f"d KIPDR0 {(6 | (((text_size // 64) | 1) << 8)):06o}\n")
-        out.write(f"d KIPAR0 {(text_base >> 6):06o}\n")
-    else:
-        for i in range(0, text_size // 8192, 1):
-            out.write(f"d KIPDR{i} 077406\n")
-            out.write(f"d KIPAR{i} {((text_base + (i * 8192)) >> 6):06o}\n")
+    def emit_par_pdr(prefix, index, vaddr, size):
+        """Emit one PAR/PDR pair; size==8192 gets a full-page PDR."""
+        if size == 8192:
+            out.write(f"d {prefix}PDR{index} 077406\n")
+        else:
+            out.write(f"d {prefix}PDR{index} {(6 | (((size // 64) | 1) << 8)):06o}\n")
+        out.write(f"d {prefix}PAR{index} {(vaddr >> 6):06o}\n")
 
-    # map .data into memory
-    if ((data_size + bss_size) // 8192) == 0:
-            out.write(f"d KDPDR0 {(6 | (((data_size // 64) | 1) << 8)):06o}\n")
-            out.write(f"d KDPAR0 {(data_base >> 6):06o}\n")
-    else:
-        for i in range(0, (data_size + bss_size) // 8192, 1):
-            out.write(f"d KDPDR{i} 077406\n")
-            out.write(f"d KDPAR{i} {((data_base + (i * 8192)) >> 6):06o}\n")
+    # map .text into memory
+    i = 0
+    while text_size > 0:
+        chunk = min(text_size, 8192)
+        emit_par_pdr("KI", i, text_base + (i * 8192), chunk)
+        text_size -= chunk
+        i += 1
+    if i == 0:  # empty text: still map one zero-length page
+        emit_par_pdr("KI", 0, text_base, 1)
+
+    # map .data (+ bss) into memory
+    i = 0
+    remaining = data_size + bss_size
+    while remaining > 0:
+        chunk = min(remaining, 8192)
+        emit_par_pdr("KD", i, data_base + (i * 8192), chunk)
+        remaining -= chunk
+        i += 1
+    if i == 0:  # empty data: still map one zero-length page
+        emit_par_pdr("KD", 0, data_base, 1)
 
     out.write(f"d KDPDR7 077406\n")
     out.write(f"d KDPAR7 177600\n")

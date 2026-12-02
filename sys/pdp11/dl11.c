@@ -65,6 +65,7 @@ static int dl11_getc(void) {
     char c;
     
     dl11_waitrx();
+    rx_ready = 0;
     c = UNIBUS_READ_BYTE(RBUF);
     return c;
 }

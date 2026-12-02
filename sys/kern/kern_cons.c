@@ -2,7 +2,7 @@
 #include <sys/machdef.h>
 #include <stdarg.h>
 
-const char* digits = "0123456789abcdef";
+static const char* digits = "0123456789abcdef";
 
 void putc(char c) {
     consoledev.cn_putc(&consoledev, c);
@@ -16,17 +16,23 @@ void puts(const char* s) {
 static void itoa(int n, int pad, int base) {
     char buffer[12];
     char* bufptr = &buffer[11];
+    unsigned int un = (unsigned int)n;
 
     *bufptr = '\0';
     if (pad > 11)
         pad = 11;
 
-    if (!n)
+    if (n < 0) {
+        putc('-');
+        un = -(unsigned int)n;
+    }
+
+    if (!un)
         *--bufptr = '0';
 
-    while (n) {
-        *--bufptr = digits[(int)(n % base)];
-        n /= base;
+    while (un) {
+        *--bufptr = digits[un % base];
+        un /= base;
     }
 
     while (bufptr > &buffer[11 - pad])
@@ -44,12 +50,12 @@ static void itoa(int n, int pad, int base) {
  * %s - string
  * %c - character
  * %p - pointer, auto padding, hex or octal (depends on platform)
- * %l - long override
  * %% - emit % character
  * - padding specifiers are supported up to 11 digits -
+ * process level only: waits on interrupts, do not call from an interrupt handler
  */
 void printf(const char *fmt,  ...) {
-    int ival, nrpad, chr0, chr1, infmt, i;
+    int ival, nrpad, chr0, chr1, infmt = 0, i;
     char* str;
     va_list args;
 

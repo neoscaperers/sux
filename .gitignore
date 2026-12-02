@@ -1,0 +1,5 @@
+*.o
+vmunix
+load.cmd
+sys/machdef.h
+__pycache__/

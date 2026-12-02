@@ -1,5 +1,5 @@
 #include <sys/cons.h>
-#include "machdef.h"
+#include <sys/machdef.h>
 
 long memsize;
 int incritical;
@@ -9,7 +9,7 @@ void startup(int memsz) {
     inittrap();
     initkw11();
     
-    memsize = (long)(memsz << 13);
+    memsize = (long)memsz << 13;
     incritical = 0;
 
     if (consoledev.cn_probe(&consoledev) == 0) {

@@ -7,12 +7,13 @@
 static int console_lock = 0;
 static int tx_ready = 0;
 static int rx_ready = 0;
-static int txindx = 0;
-static char txbuf[TXBUFSZ];
+/*static int txindx = 0;
+static char txbuf[TXBUFSZ];*/
 
 extern void vector_tx(void);
 extern void vector_rx(void);
 
+/*
 static char popbuf(void) {
     int i;
     char ch = txbuf[0];
@@ -26,13 +27,14 @@ static char popbuf(void) {
 static void pushbuf(char ch) {
     txbuf[txindx++] = ch;
 }
-
+*/
 void tx_interrupt(void) {
-    if (txindx > 0) {
+    /*if (txindx > 0) {
         UNIBUS_WRITE_BYTE(XBUF, popbuf());
     } else {
         tx_ready = 1;
-    }
+    }*/
+   tx_ready = 1;
 }
 
 void rx_interrupt(void) {
@@ -70,7 +72,7 @@ static int dl11_getc(void) {
 }
 
 static void dl11_putc(int c) {
-    if (tx_ready) {
+    /*if (tx_ready) {
         UNIBUS_WRITE_BYTE(XBUF, (char)c);
         tx_ready = 0;
     } else {
@@ -81,7 +83,10 @@ static void dl11_putc(int c) {
         } else {
             pushbuf(c);
         }
-    }
+    }*/
+    dl11_waittx();
+    UNIBUS_WRITE_BYTE(XBUF, (char)c);
+    tx_ready = 0;
 }
 
 static int cons_probe(struct consdev* dev) {   

@@ -1,11 +1,11 @@
 CC 		= pdp11-aout-gcc
 OBJCPY	= pdp11-aout-objcopy
 LD		= pdp11-aout-ld
-LDFLAGS = --imagic -nostdlib --script=$(TOPSRC)/pdp11/link.ld --strip-all
-CFLAGS	+= -m45 -msoft-float -lgcc
+CFLAGS	+= -m45 -msoft-float
+LDFLAGS = --imagic -nostdlib -L$(shell dirname $$($(CC) -m45 -msoft-float -print-libgcc-file-name)) --script=$(TOPSRC)/pdp11/link.ld
 
 all: linkmach $(OBJS)
-	$(LD) $(LDFLAGS) $(OBJS) -o $(TARGET)
+	$(LD) $(LDFLAGS) $(OBJS) -lgcc -o $(TARGET)
 
 %.o: %.c
 	$(CC) $(CFLAGS) -c $^ -o $@

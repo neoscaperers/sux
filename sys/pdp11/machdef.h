@@ -38,9 +38,9 @@ struct externptr {
     void* ptr;
 };
 
-#define OVERLAY(var) \
+#define OVERLAY(var, exptr) \
     var = curdovl; \
-    loadovld(exptr.ovlid)
+    loadovld((exptr)->ovlid)
 
 #define RESTOREOVL(var) \
     loadovld(var)
@@ -53,14 +53,14 @@ struct pcb {
     int mmmode;
     int stacksz;
     struct segstate segments;
+    unsigned kstackptr;
+    int kstackindx;
 };
 
 struct tcb {
     struct regstate state;
     int stackpar[2];
     int stackpdr[2];
-    unsigned kstackptr;
-    int kstackindx;
 };
 
 extern long jiffies;
@@ -69,6 +69,7 @@ extern int incritical;
 
 extern void wait(void);
 extern void halt(void);
+extern void kernmain(void);
 
 /* 
  * raise priority level to 7, save previous priority level
@@ -88,6 +89,7 @@ extern void exitcritical(int state);
 #define HZ          60
 #define PTRBASE     8
 #define PTRPAD      6
+#define LPTRPAD     8
 
 /* machine-specific definitions */
 

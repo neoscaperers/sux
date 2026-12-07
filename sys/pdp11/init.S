@@ -3,6 +3,7 @@
     .even
     .globl _pdp11_entry
     .extern _startup
+    .extern _kernmain
 /*
  *  -BOOT STATE-
  *  we start in kernel mode, I/O page mapped to page 7 (0 inclusive), stack mapped to page 6
@@ -15,6 +16,8 @@
 _pdp11_entry:
     mov r0, -(sp)
     jsr pc, _startup
+    spl $0
+    jsr pc, _kernmain
 .loop:
     jsr pc, _wait
     br .loop

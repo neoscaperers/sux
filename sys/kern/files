@@ -1,1 +1,1 @@
-kern/kern_cons.c kern/kern_string.c
+libkern/string.c kern/kern_cons.c kern/kern_start.c kern/kern_clock.c

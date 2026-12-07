@@ -1,3 +1,4 @@
+#include <sys/clock.h>
 #include "machdef.h"
 #include "io.h"
 
@@ -7,6 +8,7 @@ extern void vector_clk(void);
 
 void clk_interrupt(void) {
     jiffies++;
+    clock();
 }
 
 void initkw11(void) {

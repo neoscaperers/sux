@@ -1,5 +1,7 @@
 #include <sys/cons.h>
 #include <sys/machdef.h>
+#include <sys/clock.h>
+#include <sys/string.h>
 #include <stdarg.h>
 
 const char* digits = "0123456789abcdef";
@@ -13,27 +15,45 @@ void puts(const char* s) {
         putc(*s++);
 }
 
-static void itoa(int n, int pad, int base) {
-    char buffer[12];
-    char* bufptr = &buffer[11];
+void itoa(unsigned long n, int pad, int base, char* buf, int bufsz, char padc) {
+    char* bufptr = &buf[bufsz - 1];
+
+    if (base > 16)
+        base = 16;
 
     *bufptr = '\0';
-    if (pad > 11)
-        pad = 11;
-
     if (!n)
         *--bufptr = '0';
 
-    while (n) {
-        *--bufptr = digits[(int)(n % base)];
+    while (n > 0) {
+        *--bufptr = digits[n % base];
         n /= base;
     }
 
-    while (bufptr > &buffer[11 - pad])
-        *--bufptr = '0';
+    while (bufptr > &buf[(bufsz - 1) - pad])
+        *--bufptr = padc;
 
     puts(bufptr);
 }
+
+static void printtime(void) {
+    char textbuf[9];
+    long seconds;
+    long rem;
+    long ms;
+
+    seconds = jiffies / HZ;
+    rem = jiffies % HZ;
+    ms = (rem * 1000UL) / HZ;
+
+    putc('[');
+    itoa(seconds, 4, 10, textbuf, 8, ' ');
+    putc('.');
+    itoa(ms, 3, 10, textbuf, 8, '0');
+    puts("] ");
+}
+
+#define BUFFERSZ    32
 
 /*
  * write formatted string to console device
@@ -41,25 +61,32 @@ static void itoa(int n, int pad, int base) {
  * %i, %d - signed integer, decimal
  * %x - integer, hexadecimal
  * %o - integer, octal
+ * %B - BCD string
  * %s - string
  * %c - character
  * %p - pointer, auto padding, hex or octal (depends on platform)
- * %l - long override
+ * %l - long override (DISABLED - pdp-11 target is finnicky with passing longs in variadic arg functions)
  * %% - emit % character
  * - padding specifiers are supported up to 11 digits -
  */
 void printf(const char *fmt,  ...) {
-    int ival, nrpad, chr0, chr1, infmt, i;
+    int ival, nrpad, chr0, chr1, infmt, islong, i;
+    char strbuf[BUFFERSZ];
+    /*long lval;*/
     char* str;
     va_list args;
 
     consoledev.cn_lock(&consoledev);
-
+    printtime();
     va_start(args, fmt);
     for (i = 0; (chr0 = fmt[i]) != 0; i++) {
+        infmt = 0;
         nrpad = 0;
+        islong = 0;
 loopswitch:
+        (void)memset(strbuf, 0, BUFFERSZ);
         str = (char*)0;
+        /*lval = 0;*/
         ival = 0;
         chr1 = fmt[i + 1];
         
@@ -79,18 +106,21 @@ loopswitch:
                 nrpad = nrpad * 10 + (chr0 - '0');
                 chr0 = fmt[++i];
                 goto loopswitch;
+            /*case 'l':
+                islong = 1;
+                chr0 = fmt[++i];
+                goto loopswitch;*/
             case 'i': case 'd':
                 ival = va_arg(args, int);
-                itoa(ival, nrpad, 10);
-                nrpad = 0;
+                itoa(ival, nrpad, 10, strbuf, BUFFERSZ, '0');
                 break;
             case 'x':
                 ival = va_arg(args, int);
-                itoa(ival, nrpad, 16);
+                itoa(ival, nrpad, 16, strbuf, BUFFERSZ, '0');
                 break;
             case 'o':
                 ival = va_arg(args, int);
-                itoa(ival, nrpad, 8);
+                itoa(ival, nrpad, 8, strbuf, BUFFERSZ, '0');
                 break;
             case 's':
                 str = va_arg(args, char*);
@@ -105,7 +135,7 @@ loopswitch:
             case 'p':
                 ival = va_arg(args, int);
                 nrpad = PTRPAD;
-                itoa(ival, nrpad, PTRBASE);
+                itoa(ival, nrpad, PTRBASE, strbuf, BUFFERSZ, '0');
                 break;
             case '%':
                 putc('%');
@@ -113,8 +143,9 @@ loopswitch:
             default:
                 putc(chr0);
             }
-            nrpad = 0;
+            /*nrpad = 0;
             infmt = 0;
+            islong = 0;*/
         } else {
             putc(chr0);
         }

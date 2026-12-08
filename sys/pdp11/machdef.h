@@ -187,9 +187,9 @@ struct intstate {
 #define OVLMODE_TEXT    0
 #define OVLMODE_DATA    1
 struct ovldef {
+    int present;
     int mode;
     int nr;
-    int ovllen;
     int pars[4];
     int pdrs[4];
 };

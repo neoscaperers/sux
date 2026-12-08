@@ -61,7 +61,6 @@ static void printtime(void) {
  * %i, %d - signed integer, decimal
  * %x - integer, hexadecimal
  * %o - integer, octal
- * %B - BCD string
  * %s - string
  * %c - character
  * %p - pointer, auto padding, hex or octal (depends on platform)

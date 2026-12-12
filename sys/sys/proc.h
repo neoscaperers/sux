@@ -12,15 +12,15 @@ struct syscall_args {
     register_t args[8];
 };
 
-struct thread {
-
-};
-
 struct proc {
-    struct externptr p_forw;
-    struct externptr p_back;
-
+    FARPTR(struct proc, p_forw);
+    FARPTR(struct proc, p_back);
+    
+    int p_flag;
+    char p_stat
     int p_pid;
+    FARPTR(struct proc, p_pptr);
+    
 };
 
 #endif /*_PROC_H*/

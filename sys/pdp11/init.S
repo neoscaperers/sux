@@ -51,3 +51,7 @@ _exitcritical:
     .globl _vecbase
 _vecbase:
     .skip 512
+
+/* reserve 8kb space for the window */ 
+    .org 0xA000
+    .skip 8192

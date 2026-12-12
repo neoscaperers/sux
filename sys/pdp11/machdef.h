@@ -1,9 +1,31 @@
+#include <sys/coredef.h>
+
 /* required definitions */
 #ifndef _ASM
+
+/*
+ *  define a far pointer
+ */
+#define FARPTR(t, n) \
+    struct { unsigned par; t* ptr; } n
+
+/*
+ *  ensure a far pointer is in memory
+ */
+#define BRINGFORTH(p) \
+    *((volatile short*)KDSAB + (5 * 2)) = (p).par; \
+    *((volatile short*)KDSDB + (5 * 2)) = 077406
+
+/*
+ *  return the base pointer value of the far pointer
+ */
+#define DEREF(p) \
+    ((p).ptr)
 
 typedef int register_t;
 
 struct regstate {
+    register_t wpar;
     register_t r0;
     register_t r1;
     register_t r2;
@@ -30,21 +52,6 @@ struct segstate {
     } segments;
 };
 
-/*
- * pointer to allocated memory
- */
-struct externptr {
-    int ovlid;
-    void* ptr;
-};
-
-#define OVERLAY(var, exptr) \
-    var = curdovl; \
-    loadovld((exptr)->ovlid)
-
-#define RESTOREOVL(var) \
-    loadovld(var)
-
 #define MMMODE_COMB     0
 #define MMMODE_SPLIT    1
 #define PCB_8KBSTACK    0
@@ -70,20 +77,12 @@ extern int incritical;
 extern void wait(void);
 extern void halt(void);
 extern void kernmain(void);
-
-/* 
- * raise priority level to 7, save previous priority level
- * use this when managing overlays[*] or dealing w/ memory management on the kernel's address space
- * [*changing the current kernel data/text overlay doesn't need critical sections, as interrupt code will properly save and restore it]
- * do not use the console inside a critical section. you will hang the system.
- */
 extern int entercritical(void);
-
-/* restore priority level */
 extern void exitcritical(int state);
 
 #endif /*_ASM*/
 
+#define ENDIAN      ENDIAN_PDP
 #define KSTKSZ      256
 #define SEGSIZE     8192
 #define HZ          60
@@ -169,8 +168,7 @@ extern void exitcritical(int state);
 #ifndef _ASM
 
 struct intstate {
-    int dovl;
-    int iovl;
+    int wpar;
     int r0;
     int r1;
     int r2;
@@ -181,25 +179,6 @@ struct intstate {
     int psw;
 };
 
-#define MAXOVLS         16
-
-/* overlays apply to I/D pages 2-5 on the pdp-11, interrupt code will ensure a given overlay is present */
-#define OVLMODE_TEXT    0
-#define OVLMODE_DATA    1
-struct ovldef {
-    int present;
-    int mode;
-    int nr;
-    int pars[4];
-    int pdrs[4];
-};
-
-extern struct ovldef iovls[MAXOVLS];
-extern struct ovldef dovls[MAXOVLS];
-extern int curiovl;
-extern int curdovl;
-
-extern void initovl(void);
 extern void initkw11(void);
 extern void inittrap(void);
 

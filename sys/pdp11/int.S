@@ -1,4 +1,5 @@
-    .macro vector name, handler, iovl, dovl
+#include <sys/machdef.h>
+    .macro vector name, handler
     .globl \name
 \name:
     mov r5, -(sp)
@@ -7,29 +8,11 @@
     mov r2, -(sp)
     mov r1, -(sp)
     mov r0, -(sp)
-    mov _curiovl, -(sp)
-    mov _curdovl, -(sp)
-    cmp $\iovl, _curiovl
-    beq 1f
-    mov $\iovl, -(sp)
-    jsr pc, _loadovli
-    add $2, sp
-1:  cmp $\dovl, _curdovl
-    beq 2f
-    mov $\dovl, -(sp)
-    jsr pc, _loadovld
-    add $2, sp
-2:  mov sp, -(sp)
+    mov @$(172360 + (5 * 2)), -(sp)
+    mov sp, -(sp)
     jsr pc, \handler
     add $2, sp
-    cmp 0(sp), _curdovl
-    beq 1f
-    jsr pc, _loadovld
-1:  add $2, sp
-    cmp 0(sp), _curiovl
-    beq 2f
-    jsr pc, _loadovli
-2:  add $2, sp
+    mov (sp)+, @$(172360 + (5 * 2))
     mov (sp)+, r0
     mov (sp)+, r1
     mov (sp)+, r2
@@ -41,11 +24,7 @@
 
     .text
     .even
-    .extern _loadovld
-    .extern _loadovli
-    .extern _curiovl
-    .extern _curdovl
-    
+
     .extern _trap_bus
     .extern _trap_ill
     .extern _trap_bpt
@@ -59,18 +38,18 @@
     .extern _rx_interrupt
     .extern _clk_interrupt
 
-    vector _vector_bus, _trap_bus, 0, 0
-    vector _vector_ill, _trap_ill, 0, 0
-    vector _vector_bpt, _trap_bpt, 0, 0
-    vector _vector_iot, _trap_iot, 0, 0
-    vector _vector_pwr, _trap_pwr, 0, 0
-    vector _vector_emt, _trap_emt, 0, 0
-    vector _vector_sys, _trap_sys, 0, 0
-    vector _vector_mmu, _trap_mmu, 0, 0
+    vector _vector_bus, _trap_bus
+    vector _vector_ill, _trap_ill
+    vector _vector_bpt, _trap_bpt
+    vector _vector_iot, _trap_iot
+    vector _vector_pwr, _trap_pwr
+    vector _vector_emt, _trap_emt
+    vector _vector_sys, _trap_sys
+    vector _vector_mmu, _trap_mmu
     
-    vector _vector_tx, _tx_interrupt, 0, 0
-    vector _vector_rx, _rx_interrupt, 0, 0
-    vector _vector_clk, _clk_interrupt, 0, 0
+    vector _vector_tx, _tx_interrupt
+    vector _vector_rx, _rx_interrupt
+    vector _vector_clk, _clk_interrupt
 
     .data
     .even

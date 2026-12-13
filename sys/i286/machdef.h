@@ -23,6 +23,19 @@
 typedef int register_t;
 
 struct regstate {
+    register_t cs;
+    register_t ds;
+    register_t es;
+    register_t ss;
+    register_t ax;
+    register_t bx;
+    register_t cx;
+    register_t dx;
+    register_t si;
+    register_t di;
+    register_t bp;
+    register_t sp;
+    register_t flags;
 };
 
 #define MMMODE_COMB     0
@@ -30,9 +43,6 @@ struct regstate {
 struct pcb {
     int mmmode;
     int stacksz;
-};
-
-struct tcb {
     struct regstate state;
 };
 
@@ -49,6 +59,8 @@ extern void exitcritical(int state);
 #endif /*_ASM*/
 
 #define ENDIAN      ENDIAN_LITTLE
+#define MMU_TYPE    MMU_SEGMENTED
+
 #define KSTKSZ      256
 #define SEGSIZE     -1
 #define HZ          60
@@ -61,6 +73,17 @@ extern void exitcritical(int state);
 #ifndef _ASM
 
 struct intstate {
+    register_t es;
+    register_t ds;
+    register_t ax;
+    register_t bx;
+    register_t cx;
+    register_t dx;
+    register_t si;
+    register_t di;
+    register_t bp;
+    register_t sp;
+    register_t flags;
 };
 
 extern void inittrap(void);

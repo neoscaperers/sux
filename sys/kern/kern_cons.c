@@ -83,7 +83,6 @@ void printf(const char *fmt,  ...) {
         nrpad = 0;
         islong = 0;
 loopswitch:
-        (void)memset(strbuf, 0, BUFFERSZ);
         str = (char*)0;
         /*lval = 0;*/
         ival = 0;

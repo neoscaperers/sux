@@ -60,14 +60,9 @@ struct pcb {
     int mmmode;
     int stacksz;
     struct segstate segments;
+    struct regstate state;
     unsigned kstackptr;
     int kstackindx;
-};
-
-struct tcb {
-    struct regstate state;
-    int stackpar[2];
-    int stackpdr[2];
 };
 
 extern long jiffies;
@@ -83,6 +78,8 @@ extern void exitcritical(int state);
 #endif /*_ASM*/
 
 #define ENDIAN      ENDIAN_PDP
+#define MMU_TYPE    MMU_PDP
+
 #define KSTKSZ      256
 #define SEGSIZE     8192
 #define HZ          60

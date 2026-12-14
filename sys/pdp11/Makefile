@@ -17,8 +17,8 @@ linkmach:
 	ln -sf $(TOPSRC)/pdp11/machdef.h $(TOPSRC)/sys/machdef.h
 
 clean:
+	rm $(OBJS) $(TARGET) 2>/dev/null || true
 	unlink $(TOPSRC)/sys/machdef.h
-	rm $(OBJS) $(TARGET)
 
 simh: all
 	python3 $(TOPSRC)/aout2simh.py

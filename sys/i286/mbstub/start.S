@@ -42,6 +42,15 @@ panic:
 
     .globl enter
 enter:
+    mov $_pm16base, %ebx
+    movw %bx, _base
+    shr $16, %ebx
+    movb %bl, _base+2
+    lgdt (_gdtr)
+    ljmpw $0x8,$0x0
+
+    .code16
+_pm16base:
     mov %cr0, %ebx
     xor $1, %ebx
     mov %ebx, %cr0
@@ -60,3 +69,20 @@ enter:
     xor %ebp, %ebp
     ljmpw *(%esp)
     hlt
+
+    .data
+    .globl _gdt
+_gdt:
+    .quad 0
+
+    .word 0xffff
+_base:
+    .word 0
+    .byte 0
+    .byte 2 | (3 << 3) | (1 << 7)
+    .word 0
+
+    .globl _gdtr
+_gdtr:
+    .word 15
+    .long _gdt

@@ -25,18 +25,8 @@ _i286_entry:
     mov %ax, %ds
     xor %si, %si
     xor %di, %di
-    hlt
-
-    /*
-     * wtf is going on?
-     * executing this produces an invalid opcode exception, and when using KVM, throws an internal error???
-     * this is the most innocuous instruction ever, and yet it manages to bring QEMU and KVM to its damn knees
-     */
-    mov $_text_size, %cx
-
-    hlt
+    movw $_text_size, %cx
     rep movsb
-
 
     push $0x1000
     pop %es
@@ -50,8 +40,6 @@ _i286_entry:
     mov %ax, %ds
     mov %ax, %ss
 
-    cli
-    hlt
     ljmpw $0x0,$1f
 1:  hlt
 

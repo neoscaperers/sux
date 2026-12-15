@@ -1,0 +1,6 @@
+maxpartitions 8
+
+file kern/kern_alloc.c
+file kern/kern_clock.c
+file kern/kern_cons.c
+file kern/kern_start.c

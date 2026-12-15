@@ -42,13 +42,12 @@ void load(struct mb_header* data, int magic) {
         panic();
     hdr = (struct minix_exec_hdr*)data->mods[0].mod_start;
 
-    memcpy((void*)LOADBASE, (void*)((int)hdr + hdr->hlen), hdr->tseg);
-    memcpy((void*)(LOADBASE + hdr->tseg), (void*)((int)hdr + hdr->hlen + hdr->tseg), hdr->dseg);
+    memcpy((void*)LOADBASE, (void*)((uintptr_t)hdr + hdr->hlen), hdr->tseg);
+    memcpy((void*)(((LOADBASE + hdr->tseg) + 15) & ~15), (void*)((uintptr_t)hdr + (hdr->hlen + hdr->tseg)), hdr->dseg);
     
     cs = LOADBASE >> 4;
-    ds = (LOADBASE + hdr->tseg) >> 4;
+    ds = (((LOADBASE + hdr->tseg) + 15) & ~15) >> 4;
 
     enter(cs, ds, hdr->entry);
-
-    while (1);
+    panic();
 }

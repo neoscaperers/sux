@@ -1,3 +1,4 @@
+#include <sys/bootpage.h>
     .arch i286
     .code16
     .text
@@ -12,8 +13,6 @@
  *  we start in real mode (use a processor reset to get here on an i286), we initialize protected mode ourselves
  *  before we do though, we find out a little about our machine
  *  the kernel will relocate itself to the start of memory when it is finished initializing
- *  -REGISTER STATE-
- *  sp - set to 0, unless the bootloader wants to pass information, in that case each parameter should be pushed to the top of the data segment with the stack pointer adjusted accordingly
  */
 _i286_entry:
     push %cs
@@ -21,15 +20,31 @@ _i286_entry:
     push $0
     pop %es
 
-    mov %cs, %ax
+    movw $_ud_handler, %es:(0x0018)
+    movw %cs, %es:(0x001A)
+
+    /* are we on a 32-bit cpu? */
+    mov $1f, %dx
+    clc
+    .arch i386
+    xor %eax, %eax
+    .arch i286
+1:  jc 2f
+    orw $1, _cpuinfo
+    .arch i386
+    mov $0, %ax
+    mov %ax, %fs
+    mov %ax, %gs
+    .arch i286
+2:  mov %cs, %ax
     mov %ax, %ds
     xor %si, %si
     xor %di, %di
     movw $_text_size, %cx
     rep movsb
 
-    push $0x1000
-    pop %es
+    mov $0x1000, %ax
+    mov %ax, %es
     mov %ss, %ax
     mov %ax, %ds
     xor %si, %si
@@ -49,6 +64,16 @@ _ud_handler:
     stc
     jmp *%dx
 
+    .section .bootpage, "aw"
+    .globl bootpage
+bootpage:
+    .ascii "bootpage"
+    .long 0
+    .word BP_VERSION
+    .word BP_CLLEN
+    .word 0
+    .skip BP_CLLEN
+    
     .data
     .globl _cpuinfo
 _cpuinfo:

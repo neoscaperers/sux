@@ -36,6 +36,7 @@ void itoa(unsigned long n, int pad, int base, char* buf, int bufsz, char padc) {
     puts(bufptr);
 }
 
+#ifndef NOTIMESTAMP
 static void printtime(void) {
     char textbuf[9];
     long seconds;
@@ -52,6 +53,7 @@ static void printtime(void) {
     itoa(ms, 3, 10, textbuf, 8, '0');
     puts("] ");
 }
+#endif /* NOTIMESTAMP */
 
 #define BUFFERSZ    32
 
@@ -76,7 +78,9 @@ void printf(const char *fmt,  ...) {
     va_list args;
 
     consoledev.cn_lock(&consoledev);
+#ifndef NOTIMESTAMP
     printtime();
+#endif /* NOTIMESTAMP */
     va_start(args, fmt);
     for (i = 0; (chr0 = fmt[i]) != 0; i++) {
         infmt = 0;

@@ -1,0 +1,4 @@
+version     1
+
+file i286/init.S
+file i286/startup.c

@@ -22,7 +22,7 @@
 #define MMU_SEGMENTED   2
 
 /*
- * MMU supports a paged virtual address space. e.g. x86
+ * MMU supports a paged virtual address space. e.g. i386+
  */
 #define MMU_PAGED       3
 

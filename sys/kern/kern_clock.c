@@ -1,4 +1,4 @@
-#include <sys/machdef.h>
+#include <machine/machdef.h>
 
 void clock(void) {
 }

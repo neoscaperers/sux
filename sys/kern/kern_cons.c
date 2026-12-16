@@ -1,18 +1,26 @@
 #include <sys/cons.h>
-#include <sys/machdef.h>
+#include <machine/machdef.h>
+#include <sys/autoconf.h>
 #include <sys/clock.h>
 #include <sys/string.h>
 #include <stdarg.h>
 
 const char* digits = "0123456789abcdef";
 
+static int on_newline = 1;
+
 void putc(char c) {
+    if (c == '\n')
+        on_newline = 1;
+    else
+        on_newline = 0;
     consoledev.cn_putc(&consoledev, c);
 }
 
 void puts(const char* s) {
-    while (*s)
+    while (*s) {
         putc(*s++);
+    }
 }
 
 void itoa(unsigned long n, int pad, int base, char* buf, int bufsz, char padc) {
@@ -36,7 +44,7 @@ void itoa(unsigned long n, int pad, int base, char* buf, int bufsz, char padc) {
     puts(bufptr);
 }
 
-#ifndef NOTIMESTAMP
+#ifndef CONFIG_NOTIMESTAMP
 static void printtime(void) {
     char textbuf[9];
     long seconds;
@@ -53,7 +61,7 @@ static void printtime(void) {
     itoa(ms, 3, 10, textbuf, 8, '0');
     puts("] ");
 }
-#endif /* NOTIMESTAMP */
+#endif /*CONFIG_NOTIMESTAMP*/
 
 #define BUFFERSZ    32
 
@@ -78,9 +86,10 @@ void printf(const char *fmt,  ...) {
     va_list args;
 
     consoledev.cn_lock(&consoledev);
-#ifndef NOTIMESTAMP
-    printtime();
-#endif /* NOTIMESTAMP */
+#ifndef CONFIG_NOTIMESTAMP
+    if (on_newline)
+        printtime();
+#endif /*CONFIG_NOTIMESTAMP*/
     va_start(args, fmt);
     for (i = 0; (chr0 = fmt[i]) != 0; i++) {
         infmt = 0;
@@ -132,6 +141,8 @@ loopswitch:
                 break;
             case 'c':
                 ival = va_arg(args, int);
+                if (ival == '\n')
+                    on_newline = 1;
                 putc(ival);
                 break;
             case 'p':

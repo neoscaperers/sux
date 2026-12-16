@@ -1,4 +1,0 @@
-machine     i286
-options     HZ=100
-options     KSTKSZ=256
-options     NGDT=128

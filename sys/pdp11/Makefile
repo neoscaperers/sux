@@ -16,7 +16,7 @@ all: linkmach $(OBJS)
 linkmach:
 	ln -sf $(TOPSRC)/pdp11/machdef.h $(TOPSRC)/sys/machdef.h
 
-clean:
+clean: cleanconfig
 	rm $(OBJS) $(TARGET) 2>/dev/null || true
 	unlink $(TOPSRC)/sys/machdef.h
 

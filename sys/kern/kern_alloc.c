@@ -1,2 +1,2 @@
-#include <sys/machdef.h>
+#include <machine/machdef.h>
 

@@ -19,6 +19,13 @@ SECTIONS {
         *(.bootpage)
         *(.data .data.*)
         *(.rodata .rodata.*)
+        . = ALIGN(8);
+        _devlist_isa_begin = .;
+        KEEP(*(.devlist.isa))
+        _devlist_isa_end = .;
+        _buslist_begin = .;
+        KEEP(*(.buslist))
+        _buslist_end = .;
     }
 
     .bss (NOLOAD) :

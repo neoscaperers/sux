@@ -1,99 +1,46 @@
-menu "i286 options"
+menu "x86 options"
+    choice
+        prompt "Target"
+        default TARGET_286
+
+        config TARGET_8086
+            bool "i8086"
+        config TARGET_286
+            bool "i286"
+        config TARGET_386
+            bool "i386"
+    endchoice
+
     config NGDT
         int "Number of reserved GDT entries"
         default 128
+        range 32 256
         help
             Number of Global Descriptor Table (GDT) entries to reserve.
             The GDT is a data structure in x86 that defines segment base, limits, and permissions.
             This option does not impose a hard limit on the number of processes on the system.
+        depends on TARGET_286 || TARGET_386
+    config I186OPT
+        bool "Optimize for i186"
+        default n
+        depends on TARGET_8086
+    config I286COMPAT
+        bool "Enable compatibility with i286 binaries"
+        default y
+        help
+            Adds a compatibility layer for i286 executables.
+            This will also enable compatibility with i8086 binaries.
+        depends on TARGET_386
     config FPU
         bool "Enable FPU support"
         default y
         help
             Enables the FPU, if one is installed.
-    config COMDEVS
-        bool "Enable COM serial devices"
-        default y
-    menu "COM serial devices"
-        depends on COMDEVS
-        config COM0
-            bool "Enable COM0 device"
-            default y
-
-        if COM0
-            config COM0_PORT
-                hex "COM0 I/O address"
-                default 0x3f8
-            config COM0_IRQ
-                int "COM0 IRQ"
-                default 4
-        endif
-
-        config COM1
-            bool "Enable COM1 device"
-            default n
-
-        if COM1
-            config COM1_PORT
-                hex "COM1 I/O address"
-                default 0x2f8
-            config COM1_IRQ
-                int "COM1 IRQ"
-                default 3
-        endif
-
-        config COM2
-            bool "Enable COM2 device"
-            default n
-
-        if COM2
-            config COM2_PORT
-                hex "COM2 I/O address"
-                default 0x3e8
-            config COM2_IRQ
-                int "COM2 IRQ"
-                default 4
-        endif
-
-        config COM3
-            bool "Enable COM3 device"
-            default n
-
-        if COM3
-            config COM3_PORT
-                hex "COM3 I/O address"
-                default 0x2e8
-            config COM3_IRQ
-                int "COM3 IRQ"
-                default 3
-        endif
-    endmenu
-
-    choice
-        prompt "Display device"
-        depends on VIDEODRVS
-        default VGA
-
-        config EGA
-            bool "EGA"
-        config CGA
-            bool "CGA"
-        if CGA
-            config CGA_SNOW_FIX
-                bool "CGA Snow workaround"
-                help
-                    On certain CGA cards (e.g. the original IBM card), writing to the display buffer in 80-column text mode outside of a horizontal retrace can cause visual artifacts to appear on the screen.
-                    This works around it by flickering the screen while writing to the display buffer. CGA snow does not occur on many CGA clones.
-        endif
-        config MDA
-            bool "MDA"
-        config VGA
-            bool "VGA"
-    endchoice
-
     config QEMUCONS
         bool "QEMU debugcon console"
         default n
         help
             Create a console device that outputs to QEMU's debugcon. (I/O port 0xE9)
 endmenu
+
+source "$(PORT)/Kconfig.isa"

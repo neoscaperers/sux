@@ -17,8 +17,8 @@ struct hwdevice {
     struct hwdevops* ops;
 };
 
-#define REGISTER_DEVICE(n, u, dp, op, bus) \
-    static const struct hwdevice dev_##n __attribute__((used, section(".devlist."#bus))) = { \
+#define REGISTER_DEVICE(id, n, u, dp, op, bus) \
+    static const struct hwdevice dev_##id __attribute__((used, section(".devlist."#bus))) = { \
         .name = #n, \
         .unit = u, \
         .devparam = dp, \

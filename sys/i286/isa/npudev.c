@@ -24,4 +24,4 @@ static struct machdevparam dev_npx_param = {
     0xf0, 13, -1
 };
 
-REGISTER_DEVICE(npx, -1, &dev_npx_param, &npu_devops, isa);
+REGISTER_DEVICE(npxdev, npx, -1, &dev_npx_param, &npx_devops, isa);

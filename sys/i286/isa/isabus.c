@@ -1,4 +1,6 @@
 #include <machine/device.h>
+#include <machine/io.h>
+#include <machine/spl.h>
 #include <sys/cons.h>
 #include <sys/autoconf.h>
 #include <sys/hwdevice.h>
@@ -24,11 +26,21 @@ int isa_query(struct hwbus* bus) {
                 bus->nattachfailed++;
                 continue;
             }
+            if (devices[i].devparam->irq != -1) {
+                if (installirq(devices[i].devparam->irq - 1, devices[i].devparam->intr)) {
+                    printf("%s failed to assign irq %d (conflict?)\n", devices[i].name, devices[i].devparam->irq);
+                }
+                if (devices[i].devparam->spl != IPL_NOASSIGN) {
+                    assignmask(devices[i].devparam->spl, devices[i].devparam->irq);
+                }
+            }
+
             if (devices[i].unit == -1)
-                printf("%s", devices[i].name);
+                printf("%s ", devices[i].name);
             else
-                printf("%s%d", devices[i].name, devices[i].unit);
-            printf(" at 0x%04x ", devices[i].devparam->ioport);
+                printf("%s%d ", devices[i].name, devices[i].unit);
+            if (devices[i].devparam->ioport != -1)
+                printf("at 0x%04x ", devices[i].devparam->ioport);
             if (devices[i].devparam->irq != -1) {
                 printf("irq %d ", devices[i].devparam->irq);
             }

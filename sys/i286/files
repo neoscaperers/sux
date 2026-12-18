@@ -1,1 +1,1 @@
-i286/init286.S i286/int286.S i286/startup.c i286/mainbus/npudev.c i286/mainbus/comdev.c i286/mainbus/mainbus.c i286/interrupt.c i286/trap.c i286/spl.c i286/isa/isabus.c i286/debugcon.c i286/clock.c
+i286/init286.S i286/int286.S i286/startup.c i286/isa/npudev.c i286/isa/comdev.c i286/interrupt.c i286/trap.c i286/spl.c i286/isa/isabus.c i286/debugcon.c i286/clock.c

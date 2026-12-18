@@ -32,5 +32,5 @@ static struct machdevparam dev_npx_param = {
     0xf0, 13, -1, &npx_intr, IPL_NOASSIGN 
 };
 
-REGISTER_DEVICE(npxdev, npx, -1, &dev_npx_param, &npx_devops, mainbus);
+REGISTER_DEVICE(npxdev, npx, -1, &dev_npx_param, &npx_devops, isa);
 #endif /* CONFIG_FPU */

@@ -1,3 +1,20 @@
+choice
+    prompt "Machine type"
+    default MACHINE_PCAT
+
+    config MACHINE_PC
+        bool "PC or compatible"
+
+    config MACHINE_PCXT
+        bool "PC/XT or compatible"
+    
+    config MACHINE_PCAT
+        bool "PC/AT or compatible"
+
+    config MACHINE_PS2
+        bool "PS/2 or compatible"
+endchoice
+
 menu "x86 options"
     choice
         prompt "Target"

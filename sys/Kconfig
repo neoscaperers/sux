@@ -16,7 +16,7 @@ menu "Kernel options"
         int "Kernel stack size"
         default 512
         help
-            Kernel stack size. A kernel stack is allocated for every process.
+            Kernel stack size in bytes. A kernel stack is allocated for every process.
 
     config KEXECNAME
         string "Kernel executable name"
@@ -24,11 +24,5 @@ menu "Kernel options"
         help
             Name of the kernel executable image.
 endmenu
-
-config VIDEODRVS
-    bool "Enable display drivers"
-    default y
-    help
-        Enable display drivers.
 
 source "$(PORT)/Kconfig"

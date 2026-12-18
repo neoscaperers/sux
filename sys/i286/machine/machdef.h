@@ -1,9 +1,8 @@
+/* required definitions */
+#ifndef _ASM
 #include <sys/coredef.h>
 #include <sys/autoconf.h>
 #include <sys/types.h>
-
-/* required definitions */
-#ifndef _ASM
 
 /*
  *  define a far pointer
@@ -58,33 +57,13 @@ struct pcb {
     int stacksz;
     struct regstate state;
 #if CONFIG_FPU == 1
+    int fpsave;
     struct fpustate fpstate;
 #endif /* CONFIG_FPU */
 };
 
-extern long jiffies;
-extern long memsize;
-extern int incritical;
-
-extern void wait(void);
-extern void halt(void);
-extern void kernmain(void);
-extern int entercritical(void);
-extern void exitcritical(int state);
-
-#endif /*_ASM*/
-
-#define ENDIAN      ENDIAN_LITTLE
-
-#define HZ          100
-#define SEGSIZE     -1
-#define PTRBASE     16
-#define PTRPAD      4
-#define LPTRPAD     8
-
-/* machine-specific definitions */
-
-#ifndef _ASM
+extern unsigned long jiffies;
+extern unsigned long memsize;
 
 struct intstate {
     register_t es;
@@ -96,10 +75,66 @@ struct intstate {
     register_t si;
     register_t di;
     register_t bp;
-    register_t sp;
+    register_t pad;
+    register_t ip;
+    register_t cs;
     register_t flags;
+    register_t sp;
+    register_t ss;
+};
+
+typedef struct clockframe intstate;
+
+extern void kernmain(void);
+
+extern void wait(void);
+extern void halt(void);
+extern int splhigh(void);
+extern int splclock(void);
+extern int splimp(void);
+extern int splbio(void);
+extern int spltty(void);
+extern int splnet(void);
+extern int splsoftclock(void);
+extern int spl0(void);
+extern void splx(int);
+
+#endif /*_ASM*/
+
+#define ENDIAN      ENDIAN_LITTLE
+
+#define HZ          100
+#define PTRBASE     16
+#define PTRPAD      4
+#define LPTRPAD     8
+
+/* machine-specific definitions */
+
+#define IRQBASE     32
+#define SYSCALLISR  0x16
+
+#ifndef _ASM
+
+struct trapstate {
+    register_t es;
+    register_t ds;
+    register_t ax;
+    register_t bx;
+    register_t cx;
+    register_t dx;
+    register_t si;
+    register_t di;
+    register_t bp;
+    register_t trapid;
+    register_t ecode;
+    register_t ip;
+    register_t cs;
+    register_t flags;
+    register_t sp;
+    register_t ss;
 };
 
 extern void inittrap(void);
+extern void initint(void);
 
 #endif /*_ASM*/

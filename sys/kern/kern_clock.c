@@ -1,4 +1,7 @@
 #include <machine/machdef.h>
 
-void clock(void) {
+unsigned long jiffies = 0;
+
+void hardclock(struct clockframe* frame) {
+    jiffies++;
 }

@@ -1,3 +1,6 @@
+#include <sys/autoconf.h>
+
+#if CONFIG_QEMUCONS == 1
 #include <sys/cons.h>
 #include <machine/machdef.h>
 #include <machine/io.h>
@@ -41,3 +44,6 @@ struct consdev consoledev = {
     cons_putc,
     "debugcondev"
 };
+#else
+void empty_workaround(void) {}
+#endif /*CONFIG_QEMUCONS*/

@@ -46,19 +46,19 @@ void itoa(unsigned long n, int pad, int base, char* buf, int bufsz, char padc) {
 
 #ifndef CONFIG_NOTIMESTAMP
 static void printtime(void) {
-    char textbuf[9];
+    char textbuf[16];
     long seconds;
     long rem;
     long ms;
 
     seconds = jiffies / HZ;
     rem = jiffies % HZ;
-    ms = (rem * 1000UL) / HZ;
+    ms = (rem * 1000000UL) / HZ;
 
     putc('[');
-    itoa(seconds, 4, 10, textbuf, 8, ' ');
+    itoa(seconds, 6, 10, textbuf, 15, ' ');
     putc('.');
-    itoa(ms, 3, 10, textbuf, 8, '0');
+    itoa(ms, 6, 10, textbuf, 15, '0');
     puts("] ");
 }
 #endif /*CONFIG_NOTIMESTAMP*/
@@ -81,7 +81,7 @@ static void printtime(void) {
 void printf(const char *fmt,  ...) {
     int ival, nrpad, chr0, chr1, infmt, islong, i;
     char strbuf[BUFFERSZ];
-    /*long lval;*/
+    long lval;
     char* str;
     va_list args;
 
@@ -97,7 +97,7 @@ void printf(const char *fmt,  ...) {
         islong = 0;
 loopswitch:
         str = (char*)0;
-        /*lval = 0;*/
+        lval = 0;
         ival = 0;
         chr1 = fmt[i + 1];
         
@@ -117,21 +117,51 @@ loopswitch:
                 nrpad = nrpad * 10 + (chr0 - '0');
                 chr0 = fmt[++i];
                 goto loopswitch;
-            /*case 'l':
+            case 'l':
                 islong = 1;
                 chr0 = fmt[++i];
-                goto loopswitch;*/
+                goto loopswitch;
             case 'i': case 'd':
-                ival = va_arg(args, int);
-                itoa(ival, nrpad, 10, strbuf, BUFFERSZ, '0');
+                if (islong) {
+                    lval = va_arg(args, long);
+                    itoa(lval, nrpad, 10, strbuf, BUFFERSZ, '0');
+                    islong = 0;
+                } else {
+                    ival = va_arg(args, int);
+                    itoa(ival, nrpad, 10, strbuf, BUFFERSZ, '0');
+                }
                 break;
             case 'x':
-                ival = va_arg(args, int);
-                itoa(ival, nrpad, 16, strbuf, BUFFERSZ, '0');
+                if (islong) {
+                    lval = va_arg(args, long);
+                    itoa(lval, nrpad, 16, strbuf, BUFFERSZ, '0');
+                    islong = 0;
+                } else {
+                    ival = va_arg(args, int);
+                    itoa(ival, nrpad, 16, strbuf, BUFFERSZ, '0');
+                }
                 break;
             case 'o':
-                ival = va_arg(args, int);
-                itoa(ival, nrpad, 8, strbuf, BUFFERSZ, '0');
+                if (islong) {
+                    lval = va_arg(args, long);
+                    itoa(lval, nrpad, 8, strbuf, BUFFERSZ, '0');
+                    islong = 0;
+                } else {
+                    ival = va_arg(args, int);
+                    itoa(ival, nrpad, 8, strbuf, BUFFERSZ, '0');
+                }
+                break;
+            case 'p':
+                if (islong) {
+                    lval = va_arg(args, long);
+                    nrpad = PTRPAD;
+                    itoa(lval, nrpad, PTRBASE, strbuf, BUFFERSZ, '0');
+                    islong = 0;
+                } else {
+                    ival = va_arg(args, int);
+                    nrpad = PTRPAD;
+                    itoa(ival, nrpad, PTRBASE, strbuf, BUFFERSZ, '0');
+                }
                 break;
             case 's':
                 str = va_arg(args, char*);
@@ -144,11 +174,6 @@ loopswitch:
                 if (ival == '\n')
                     on_newline = 1;
                 putc(ival);
-                break;
-            case 'p':
-                ival = va_arg(args, int);
-                nrpad = PTRPAD;
-                itoa(ival, nrpad, PTRBASE, strbuf, BUFFERSZ, '0');
                 break;
             case '%':
                 putc('%');

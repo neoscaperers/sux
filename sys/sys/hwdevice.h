@@ -28,14 +28,17 @@ struct hwdevice {
 struct hwbus {
     const char* name;
     int nattached;
-    int nfailed;
+    int nattachfailed;
+    int nqueryfailed;
 
+    int (*init)(struct hwbus*);
     int (*query)(struct hwbus*);
 };
 
-#define REGISTER_BUS(n, q) \
+#define REGISTER_BUS(n, i, q) \
     static const struct hwbus bus_##n __attribute__((used, section(".buslist"))) = { \
         .name = #n, \
+        .init = i, \
         .query = q \
     }
 

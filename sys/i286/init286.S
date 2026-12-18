@@ -91,6 +91,7 @@ _i286_entry:
     push %bx
     push %dx
     call startup
+    sti
     call kernmain
     hlt
 
@@ -99,6 +100,12 @@ wait:
     sti
     hlt
     ret
+
+    .globl halt
+halt:
+    cli
+    hlt
+    jmp halt
 
 _ud_handler:
     add $6, %sp

@@ -1,6 +1,8 @@
 #ifndef _CLOCK_H
 #define _CLOCK_H
 
-void clock(void);
+struct clockframe;
+
+void hardclock(struct clockframe*);
 
 #endif /*_CLOCK_H*/

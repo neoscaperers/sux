@@ -18,10 +18,10 @@ int isa_query(struct hwbus* bus) {
         if (!devices[i].ops->query(&devices[i])) {
             if (devices[i].ops->attach(&devices[i])) {
                 if (devices[i].unit == -1)
-                    printf("%s attach failed on bus %s\n", devices[i].name, bus->name);
+                    printf("%s attach failed on %s\n", devices[i].name, bus->name);
                 else
-                    printf("%s%d attach failed on bus %s\n", devices[i].name, devices[i].unit, bus->name);
-                bus->nfailed++;
+                    printf("%s%d attach failed on %s\n", devices[i].name, devices[i].unit, bus->name);
+                bus->nattachfailed++;
                 continue;
             }
             if (devices[i].unit == -1)
@@ -41,14 +41,18 @@ int isa_query(struct hwbus* bus) {
             printf("on %s\n", bus->name);
         } else {
             if (devices[i].unit == -1)
-                printf("%s query failed on bus %s\n", devices[i].name, bus->name);
+                printf("%s no response on %s\n", devices[i].name, bus->name);
             else
-                printf("%s%d query failed on bus %s\n", devices[i].name, devices[i].unit, bus->name);
-            bus->nfailed++;
+                printf("%s%d no response on %s\n", devices[i].name, devices[i].unit, bus->name);
+            bus->nqueryfailed++;
         }
     }
 
     return 0;
 }
 
-REGISTER_BUS(isa, &isa_query);
+int isa_init(struct hwbus* bus) {
+    return 0;
+}
+
+REGISTER_BUS(isa, &isa_init, &isa_query);

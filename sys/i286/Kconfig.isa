@@ -1,64 +1,4 @@
-menu "ISA devices"
-    choice
-        prompt "EMS board"
-        default EMS_NONE
-        help
-            Select which EMS board to use.
-            Only one can be selected at a time as mixing boards is not recommended.
-        
-        config EMS_NONE
-            bool "None"
-        
-        config EMS_INTABV
-            bool "Intel Above Board"
-        if EMS_INTABV
-            config INTABV_AMT
-                int "Amount of installed boards"
-                range 1 4
-                default 1
-            config INTABV_BASE
-                hex "Page frame base address"
-                default 0xD000
-            config INTABV_IO0
-                hex "I/O port for board 1"
-                default 0x208
-            config INTABV_IO1
-                hex "I/O port for board 2"
-                default 0x218
-                depends on INTABV_AMT >= 2
-            config INTABV_IO2
-                hex "I/O port for board 3"
-                default 0x258
-                depends on INTABV_AMT >= 3
-            config INTABV_IO3
-                hex "I/O port for board 4"
-                default 0x268
-                depends on INTABV_AMT >= 4
-        endif
-    endchoice
-
-    choice
-        prompt "EMS type"
-        help
-            Chooses whether EMS memory should be used as a ramdisk/swap or XIP memory.
-        depends on !EMS_NONE
-        config EMSTYPE_RAMDISK
-            bool "ramdisk"
-            help
-                Exposes the EMS board(s) as a block device, free to be used as either a ramdisk or as swap.
-        config EMSTYPE_XIP
-            bool "XIP"
-            help
-                Treats the EMS board(s) as an extension to main memory, executing programs in-place. (heap space will still be copied to and from main RAM)
-                This is not recommended for 8-bit ISA EMS cards.
-    endchoice
-
-#    config EMS_SWAP
-#        bool "Configure EMS board as swap space"
-#        help
-#            Instead of using EMS memory as XIP memory, utilize it as swap space.
-#        depends on !EMS_NONE
-
+menu "Peripherals"
     config COMDEVS
         bool "Enable COM serial devices"
         default y
@@ -117,25 +57,87 @@ menu "ISA devices"
         endif
     endmenu
 
+    config RTCDEV
+        bool "Enable Real-time clock device"
+        default y
+endmenu
+
+menu "ISA devices"
+    choice
+        prompt "EMS board"
+        default EMS_NONE
+        help
+            Select which EMS board to use.
+            Only one can be selected at a time as mixing boards is not recommended.
+        
+        config EMS_NONE
+            bool "None"
+        
+        config EMS_INTABV
+            bool "Intel Above Board"
+        if EMS_INTABV
+            config INTABV_AMT
+                int "Amount of installed boards"
+                range 1 4
+                default 1
+            config INTABV_BASE
+                hex "Page frame base address"
+                default 0xD000
+            config INTABV_IO0
+                hex "I/O port for board 1"
+                default 0x208
+            config INTABV_IO1
+                hex "I/O port for board 2"
+                default 0x218
+                depends on INTABV_AMT >= 2
+            config INTABV_IO2
+                hex "I/O port for board 3"
+                default 0x258
+                depends on INTABV_AMT >= 3
+            config INTABV_IO3
+                hex "I/O port for board 4"
+                default 0x268
+                depends on INTABV_AMT >= 4
+        endif
+    endchoice
+
+    choice
+        prompt "EMS type"
+        help
+            Chooses whether EMS memory should be used as a ramdisk/swap or XIP memory.
+        depends on !EMS_NONE
+        config EMSTYPE_RAMDISK
+            bool "ramdisk"
+            help
+                Exposes the EMS board(s) as a block device, free to be used as either a ramdisk or as swap.
+        config EMSTYPE_XIP
+            bool "XIP"
+            help
+                Treats the EMS board(s) as an extension to main memory, executing programs in-place.
+                Unless you are on a machine with an 8-bit data path, this is not recommended for 8-bit ISA cards.
+    endchoice
+
     choice
         prompt "Display device"
-        depends on VIDEODRVS
-        default VGA
+        default VIDEO_NONE
 
-        config EGA
+        config VIDEO_NONE
+            bool "None"
+
+        config VIDEO_EGA
             bool "EGA"
-        config CGA
+        config VIDEO_CGA
             bool "CGA"
-        if CGA
+        if VIDEO_CGA
             config CGA_SNOW_FIX
                 bool "CGA snow workaround"
                 help
                     On certain CGA cards (e.g. the original IBM CGA card), writing to the display buffer in 80-column text mode outside of a horizontal retrace can cause visual artifacts to appear on the screen.
                     This works around it by flickering the screen while writing to the display buffer. CGA snow does not occur on many CGA clones.
         endif
-        config MDA
+        config VIDEO_MDA
             bool "MDA"
-        config VGA
+        config VIDEO_VGA
             bool "VGA"
     endchoice
 endmenu

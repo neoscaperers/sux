@@ -16,9 +16,14 @@ void probe(void) {
     int i;
 
     for (i = 0; i < nrbus; i++) {
+        if (busses[i].init(&busses[i])) {
+            printf("bus %s could not initialize\n", busses[i].name);
+            continue;
+        }
+
         if (busses[i].query(&busses[i]))
             printf("bus %s query failed\n", busses[i].name);
         else
-            printf("bus %s attached %d failed %d\n", busses[i].name, busses[i].nattached, busses[i].nfailed);
+            printf("bus %s attached %d, no response %d, attach failed %d\n", busses[i].name, busses[i].nattached, busses[i].nqueryfailed, busses[i].nattachfailed);
     }
 }

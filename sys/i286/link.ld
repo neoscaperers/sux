@@ -20,6 +20,9 @@ SECTIONS {
         *(.data .data.*)
         *(.rodata .rodata.*)
         . = ALIGN(8);
+        _devlist_mainbus_begin = .;
+        KEEP(*(.devlist.mainbus))
+        _devlist_mainbus_end = .;
         _devlist_isa_begin = .;
         KEEP(*(.devlist.isa))
         _devlist_isa_end = .;

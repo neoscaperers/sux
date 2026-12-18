@@ -3,6 +3,8 @@
 #include <sys/cons.h>
 
 void kernmain(void) {
-    printf("mem = %dk\r\n", (int)(memsize / 1024));
+    printf("mem = %ld\n", memsize);
     probe();
+    //splhigh();
+    while (1);
 }

@@ -1,13 +1,19 @@
 #ifndef _MACHIO_H
 #define _MACHIO_H
 
+/* 
+ * gcc-ia16 thinks it is appropriate to allocate the high byte of AX for in/out, despite those instructions explicitly only taking %al 
+ * this ugly hack tells the compiler to recieve a higher education, and stop allocating other registers on fixed operand instructions
+ */
+
 static inline void outb(short port, unsigned char val) {
-    asm volatile ( "outb %b0, %w1" : : "a"(val), "Nd"(port) : "memory");
+    register unsigned char v asm("al") = val;
+    asm volatile ("outb %b0, %w1" : : "a"(v), "d"(port));
 }
 
 static inline unsigned char inb(short port) {
-    unsigned char ret;
-    asm volatile ( "inb %w1, %b0" : "=a"(ret) : "Nd"(port) : "memory");
+    register unsigned char ret asm("al");
+    asm volatile ("inb %1, %b0" : "=a"(ret) : "d"(port));
     return ret;
 }
 
@@ -31,6 +37,13 @@ static inline unsigned char inb(short port) {
 #define CASCADE_IRQ     2
 #define EOI             0x20
 
-#define PIT_HZ          1193181L
+#define PIT_HZ          1193182L
+
+void maskirq(int irq);
+void unmaskirq(int irq);
+
+struct intstate;
+
+int installirq(int irq, void (*handler)(struct intstate*, int));
 
 #endif /*_MACHIO_H*/

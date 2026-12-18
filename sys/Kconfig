@@ -5,7 +5,7 @@ menu "Logging"
         bool "Disable printf timestamps"
         default n
         help
-            Disable the timestamps prepended to each printf message.
+            Disable the timestamps prepended to each printf message. This may be necessary for slow targets without native 32-bit divide instructions.
     config LOGBUFFERSZ
         int "Kernel log buffer size (in bytes)"
         default 16384

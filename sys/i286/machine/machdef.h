@@ -66,6 +66,7 @@ extern unsigned long jiffies;
 extern unsigned long memsize;
 
 struct intstate {
+    register_t oldspl;
     register_t es;
     register_t ds;
     register_t ax;

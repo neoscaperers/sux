@@ -4,7 +4,6 @@
 #include <machine/spl.h>
 
 static int singlepic;
-extern void iowait(void);
 
 void eoi(int irq) {
     if (irq >= 8 && !singlepic)

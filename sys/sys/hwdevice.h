@@ -12,7 +12,9 @@ struct hwdevops {
 
 struct hwdevice {
     const char* name;
+    int type;
     int unit;
+    int alive;
     struct machdevparam* devparam;
     struct hwdevops* ops;
 };
@@ -22,7 +24,8 @@ struct hwdevice {
         .name = #n, \
         .unit = u, \
         .devparam = dp, \
-        .ops = op \
+        .ops = op, \
+        .alive = 0 \
     }
 
 struct hwbus {

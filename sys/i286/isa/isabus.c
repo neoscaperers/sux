@@ -50,6 +50,7 @@ int isa_query(struct hwbus* bus) {
             }
 
             bus->nattached++;
+            devices[i].alive = 1;
             printf("on %s\n", bus->name);
         } else {
             if (devices[i].unit == -1)

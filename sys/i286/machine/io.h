@@ -39,6 +39,8 @@ static inline unsigned char inb(short port) {
 
 #define PIT_HZ          1193182L
 
+extern void iowait(void);
+
 void maskirq(int irq);
 void unmaskirq(int irq);
 

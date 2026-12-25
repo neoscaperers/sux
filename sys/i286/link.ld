@@ -29,6 +29,8 @@ SECTIONS {
         _buslist_begin = .;
         KEEP(*(.buslist))
         _buslist_end = .;
+        . = ALIGN(4);
+        _data_len = .;
     }
 
     .bss (NOLOAD) :

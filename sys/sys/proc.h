@@ -1,11 +1,7 @@
 #ifndef _PROC_H
 #define _PROC_H
 
-#ifndef _KERN
-#include <sys/machdef.h>
-#else
-#include "machdef.h"
-#endif /*_KERN*/
+#include <machine/farptr.h>
 
 struct syscall_args {
     int code;

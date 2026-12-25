@@ -8,21 +8,29 @@ menu "Logging"
             Disable the timestamps prepended to each printf message. This may be necessary for slow targets without native 32-bit divide instructions.
     config LOGBUFFERSZ
         int "Kernel log buffer size (in bytes)"
+        range 4096 65536
         default 16384
 endmenu
 
 menu "Kernel options"
-    config KSTKSZ
-        int "Kernel stack size"
-        default 512
+    config RECONFIG
+        bool "Enable device reconfiguration"
+        default y
         help
-            Kernel stack size in bytes. A kernel stack is allocated for every process.
+            Device reconfiguration allows for reconfiguring devices w/ new parameters and reinitializing them, avoiding the need to rebuild the kernel to change device parameters.
 
     config KEXECNAME
         string "Kernel executable name"
         default "vmunix"
         help
             Name of the kernel executable image.
+
+    config KSTKSZ
+        int "Kernel stack size"
+        default 512
+        range 256 4096
+        help
+            Kernel stack size in bytes. A kernel stack is allocated for every process.
 endmenu
 
 source "$(PORT)/Kconfig"

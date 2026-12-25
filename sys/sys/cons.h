@@ -1,5 +1,6 @@
 #ifndef _CONS_H
 #define _CONS_H
+#include <stdarg.h>
 
 struct consdev {
     int (*cn_probe)(struct consdev*);
@@ -16,6 +17,7 @@ struct consdev {
 extern struct consdev consoledev;
 
 void puts(const char* s);
+void vprintf(const char* fmt, va_list va);
 void printf(const char* fmt, ...);
 
 #endif /*_CONS_H*/

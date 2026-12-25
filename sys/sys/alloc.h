@@ -1,13 +1,16 @@
 #ifndef _ALLOC_H
 #define _ALLOC_H
+#include <machine/farptr.h>
 
-/*
- * allocate page of memory
- * returns -1 on failure
- */
-long palloc(void);
+struct map {
+    unsigned int size;
+    unsigned int addr;
+};
 
-/* free page of memory */
-void pfree(long addr);
+EXTERNFAR(struct map, coremap);
+extern unsigned int coresize;
+
+unsigned int mpalloc(FARARG(struct map, mp), unsigned int clicks);
+void mpfree(FARARG(struct map, mp), unsigned int clicks, unsigned int blk);
 
 #endif /*_ALLOC_H*/

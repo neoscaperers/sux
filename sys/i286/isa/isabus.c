@@ -24,6 +24,8 @@ int isa_query(struct hwbus* bus) {
                 else
                     printf("%s%d attach failed on %s\n", devices[i].name, devices[i].unit, bus->name);
                 bus->nattachfailed++;
+                bus->nreconfig++;
+                devices[i].status = HWSTATUS_UNAVAIL;
                 continue;
             }
             if (devices[i].devparam->irq != -1) {
@@ -34,6 +36,9 @@ int isa_query(struct hwbus* bus) {
                     assignmask(devices[i].devparam->spl, devices[i].devparam->irq);
                 }
             }
+
+            if (devices[i].recfg)
+                bus->nreconfig++;
 
             if (devices[i].unit == -1)
                 printf("%s ", devices[i].name);
@@ -50,13 +55,21 @@ int isa_query(struct hwbus* bus) {
             }
 
             bus->nattached++;
-            devices[i].alive = 1;
-            printf("on %s\n", bus->name);
+            if (devices[i].recfg)
+                printf("on %s, reconfigurable\n", bus->name);
+            else
+                printf("on %s\n", bus->name);
+            devices[i].status = HWSTATUS_ALIVE;
         } else {
             if (devices[i].unit == -1)
-                printf("%s no response on %s\n", devices[i].name, bus->name);
+                printf("%s no response on %s", devices[i].name, bus->name);
             else
-                printf("%s%d no response on %s\n", devices[i].name, devices[i].unit, bus->name);
+                printf("%s%d no response on %s", devices[i].name, devices[i].unit, bus->name);
+            if (devices[i].recfg)
+                printf(", can reconfigure\n");
+            else
+                printf("\n");
+            bus->nreconfig++;
             bus->nqueryfailed++;
         }
     }

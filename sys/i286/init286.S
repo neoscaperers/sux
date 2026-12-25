@@ -5,7 +5,7 @@
     .text
     .globl _i286_entry
     .extern startup
-    .extern kernmain
+    .extern main
 
     .extern _text_size
     .extern _data_size
@@ -92,7 +92,7 @@ _i286_entry:
     push %dx
     call startup
     sti
-    call kernmain
+    call main
     hlt
 
     .globl wait

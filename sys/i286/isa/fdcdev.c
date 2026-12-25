@@ -102,4 +102,4 @@ static struct machdevparam dev_fdc_param = {
 };
 
 
-REGISTER_DEVICE(fdcdev, fdc, -1, &dev_fdc_param, &fdc_devops, isa);
+REGISTER_DEVICE(fdcdev, fdc, -1, &dev_fdc_param, &fdc_devops, isa, 0);

@@ -78,19 +78,17 @@ static void printtime(void) {
  * %% - emit % character
  * - padding specifiers are supported up to 11 digits -
  */
-void printf(const char *fmt,  ...) {
+void vprintf(const char* fmt, va_list args) {
     int ival, nrpad, chr0, chr1, infmt, islong, i;
     char strbuf[BUFFERSZ];
     long lval;
     char* str;
-    va_list args;
 
     consoledev.cn_lock(&consoledev);
 #ifndef CONFIG_NOTIMESTAMP
     if (on_newline)
         printtime();
 #endif /*CONFIG_NOTIMESTAMP*/
-    va_start(args, fmt);
     for (i = 0; (chr0 = fmt[i]) != 0; i++) {
         infmt = 0;
         nrpad = 0;
@@ -154,7 +152,7 @@ loopswitch:
             case 'p':
                 if (islong) {
                     lval = va_arg(args, long);
-                    nrpad = PTRPAD;
+                    nrpad = LPTRPAD;
                     itoa(lval, nrpad, PTRBASE, strbuf, BUFFERSZ, '0');
                     islong = 0;
                 } else {
@@ -190,5 +188,13 @@ loopswitch:
     }
 
     consoledev.cn_unlock(&consoledev);
-    va_end(args);
+}
+
+
+void printf(const char *fmt,  ...) {
+    va_list ap;
+    
+    va_start(ap, fmt);
+    vprintf(fmt, ap);
+    va_end(ap);
 }

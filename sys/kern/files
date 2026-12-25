@@ -1,1 +1,1 @@
-libkern/string.c kern/kern_cons.c kern/kern_start.c kern/kern_clock.c kern/kern_alloc.c kern/kern_busdev.c
+libkern/string.c kern/kern_cons.c kern/subr_util.c kern/init_main.c kern/kern_clock.c kern/kern_alloc.c kern/dev_probe.c

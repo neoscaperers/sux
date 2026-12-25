@@ -4,23 +4,6 @@
 #include <sys/autoconf.h>
 #include <sys/types.h>
 
-/*
- *  define a far pointer
- */
-#define FARPTR(t, n) \
-    __far t* n
-
-/*
- *  ensure a far pointer is in memory
- */
-#define BRINGFORTH(p)
-
-/*
- *  return the base pointer value of the far pointer
- */
-#define DEREF(p) \
-    (p)
-
 typedef int register_t;
 
 struct regstate {
@@ -86,8 +69,6 @@ struct intstate {
 
 typedef struct clockframe intstate;
 
-extern void kernmain(void);
-
 extern void wait(void);
 extern void halt(void);
 extern int splhigh(void);
@@ -108,6 +89,9 @@ extern void splx(int);
 #define PTRBASE     16
 #define PTRPAD      4
 #define LPTRPAD     8
+#define CORECLICKS  8 /* 256 byte map clicks, 65,536 * 256 = 16M */
+#define CSBASE      0x00000L 
+#define DSBASE      0x10000L
 
 /* machine-specific definitions */
 
@@ -135,7 +119,27 @@ struct trapstate {
     register_t ss;
 };
 
+#define GDT_ACCESSED    1
+#define GDT_READ        2
+#define GDT_WRITE       2
+#define GDT_CONFORM     4
+#define GDT_EXPAND      4
+#define GDT_CODE        8
+#define GDT_SYSTEM      16
+#define GDT_DPL(l)      (l << 5)
+#define GDT_PRESENT     128
+
+struct descriptor {
+    u16_t limit;
+    u16_t base0;
+    u8_t base1;
+    u8_t flags;
+    u16_t reserved;
+} __attribute__((packed));
+
 extern void inittrap(void);
 extern void initint(void);
+extern int allocgdt(void);
+extern int newseg(long, int, int);
 
 #endif /*_ASM*/

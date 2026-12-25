@@ -22,5 +22,5 @@ multiboot:
 	ld -nostdlib -melf_i386 --script=$(TOPSRC)/i286/mbstub/linker.ld $(TOPSRC)/i286/mbstub/load.o $(TOPSRC)/i286/mbstub/start.o -o mbloader
 	
 qemu: multiboot all
-	qemu-system-i386 --no-shutdown --no-reboot -M isapc -m 4M -debugcon stdio -kernel $(TOPSRC)/mbloader -initrd $(TOPSRC)/vmunix -M smm=off
+	qemu-system-i386 --no-shutdown --no-reboot -M isapc -m 4M -debugcon stdio -kernel $(TOPSRC)/mbloader -initrd $(TARGET) -M smm=off
 	rm $(TOPSRC)/i286/mbstub/load.o $(TOPSRC)/i286/mbstub/start.o $(TOPSRC)/mbloader 2>/dev/null || true

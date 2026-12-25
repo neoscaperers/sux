@@ -56,9 +56,9 @@ static char sendcmd(char cmd) {
 }
 
 int fdc_query(struct hwdevice* dev) {
-    char fdsizes;
+    /*char fdsizes;
     int version;
-
+    
     outb(0x70, 0x10);
     iowait();
     fdsizes = inb(0x71);
@@ -73,7 +73,7 @@ int fdc_query(struct hwdevice* dev) {
         printf("fdc: fd0: failed to attach\n");
     if ((fddev[1].avail = fdinit(1, fdsizes & 15)))
         printf("fdc: fd1: failed to attach\n");
-
+    */
     return 0;
 }
 

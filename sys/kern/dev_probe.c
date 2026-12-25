@@ -24,6 +24,6 @@ void probe(void) {
         if (busses[i].query(&busses[i]))
             printf("bus %s query failed\n", busses[i].name);
         else
-            printf("bus %s attached %d, reconfigurable %d, no response %d, attach failed %d\n", busses[i].name, busses[i].nattached, busses[i].nreconfig, busses[i].nqueryfailed, busses[i].nattachfailed);
+            printf("bus %s attached %d, reconfigurable %d, failed %d\n", busses[i].name, busses[i].nattached, busses[i].nreconfig, busses[i].nqueryfailed);
     }
 }

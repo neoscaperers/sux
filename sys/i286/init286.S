@@ -16,8 +16,11 @@
  *  the kernel will relocate itself to the start of memory when it is finished initializing
  */
 _i286_entry:
+    cli
     push $0
     pop %es
+    push %ds
+    pop %ss /* just being cautious */
 
     int $0x12
     push %ax
@@ -28,7 +31,6 @@ _i286_entry:
     movw $_ud_handler, %es:(0x0018)
     movw %cs, %es:(0x001A)
 
-    /* are we on a 32-bit cpu? */
     movw $0, _cpuinfo
     mov $1f, %dx
     clc
@@ -42,6 +44,7 @@ _i286_entry:
     mov %ax, %fs
     mov %ax, %gs
     .arch i286
+    
 2:  mov %cs, %ax
     mov %ax, %ds
     xor %si, %si
@@ -62,8 +65,7 @@ _i286_entry:
     mov %es, %ax
     mov %ax, %ds
     mov %ax, %ss
-
-
+    
     ljmpw $0x0,$1f
 1:  movw $_text_size, _gdt+8
     movw $0, _gdt+10

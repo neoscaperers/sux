@@ -67,8 +67,7 @@ menu "ISA devices"
         prompt "EMS board"
         default EMS_NONE
         help
-            Select which EMS board to use.
-            Only one can be selected at a time as mixing boards is not recommended.
+            Exposes installed EMS board(s) as a block device.
         
         config EMS_NONE
             bool "None"
@@ -99,22 +98,6 @@ menu "ISA devices"
                 default 0x268
                 depends on INTABV_AMT >= 4
         endif
-    endchoice
-
-    choice
-        prompt "EMS type"
-        help
-            Chooses whether EMS memory should be used as a ramdisk/swap or XIP memory.
-        depends on !EMS_NONE
-        config EMSTYPE_RAMDISK
-            bool "ramdisk"
-            help
-                Exposes the EMS board(s) as a block device, free to be used as either a ramdisk or as swap.
-        config EMSTYPE_XIP
-            bool "XIP"
-            help
-                Treats the EMS board(s) as an extension to main memory, executing programs in-place.
-                Unless you are on a machine with an 8-bit data path, this is not recommended for 8-bit ISA cards.
     endchoice
 
     choice
